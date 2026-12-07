@@ -6,8 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Shared elfldr (same ELF across all exploit chains)
-ELFLDR_SUBMODULE="$ROOT/third_party/ps5-elfldr"
-ELFLDR_REPO="itsPLK/ps5-elfldr"
+ELFLDR_REPO="ps5-payload-dev/elfldr"
 ELFLDR_DEST="$ROOT/build/deps/elfldr.elf"
 
 # Bundled autoload payload
@@ -132,19 +131,13 @@ print(f"{os.path.basename(dest)} ready ({tag}): {dest}")
 PY
 }
 
-if [ ! -e "$ELFLDR_SUBMODULE/.git" ]; then
-    echo "Error: ps5-elfldr submodule is not initialised."
-    echo "Run: git submodule update --init"
-    exit 1
-fi
-
 if [ ! -e "$PAYLOAD_SUBMODULE/.git" ]; then
     echo "Error: ps5-unified-autoloader submodule is not initialised."
     echo "Run: git submodule update --init"
     exit 1
 fi
 
-ELFLDR_TAG="${ELFLDR_TAG:-$(git -C "$ELFLDR_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)}"
+ELFLDR_TAG="${ELFLDR_TAG:-v0.28}"
 PAYLOAD_TAG="${PAYLOAD_TAG:-$(git -C "$PAYLOAD_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)}"
 
 download_release "$ELFLDR_REPO" "$ELFLDR_TAG" "$ELFLDR_DEST"
