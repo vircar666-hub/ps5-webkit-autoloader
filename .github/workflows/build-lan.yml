@@ -1,0 +1,36 @@
+name: Build PS5 WebKit Autoloader (LAN)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v0.9.0 LAN branch
+        uses: actions/checkout@v4
+        with:
+          ref: lan-payload-build
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Build installer and host
+        env:
+          BUILD_TYPE: dev
+          ELFLDR_TAG: v0.28
+        run: |
+          chmod +x build_release.sh
+          ./build_release.sh
+
+      - name: Upload PS5 and host artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps5-webkit-autoloader-lan
+          path: |
+            webkit-autoloader-installer_v*.elf
+            webkit-autoloader-host_v*.py
+          if-no-files-found: error
+          retention-days: 7
