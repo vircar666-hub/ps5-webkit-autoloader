@@ -83,26 +83,19 @@ The latest installer payload will re-create the homescreen app and refresh the c
 </Details>
 
 <Details>
-<Summary><i>How to use a custom ELF Loader?</i></Summary>
+<Summary><i>How to send payloads to the PS5 over the LAN?</i></Summary>
 
-The autoloader uses a custom version of **elfldr** that only accepts connections from the PS5 itself (localhost). This improves security by preventing unauthorized devices on your network from sending payloads to your console.
+This LAN build bundles **ps5-payload-dev/elfldr v0.28**, which listens on TCP port **9021** on all IPv4 interfaces. The autoloader continues to connect to `127.0.0.1:9021` internally, while other devices on your local network can connect to the PS5's LAN IP.
 
-If you want to use a "normal" ELF Loader that allows sending payloads from any device, you can simply load it through **Payload Manager**.
+From a computer on the same network, send an ELF with netcat:
 
-Alternatively, if you are using a manual config file (`autoload.txt`):
-1. Place your custom ELF Loader (e.g. `elfldr.elf`) in the `ps5_autoloader` directory.
-2. Add `elfldr.elf` to your `autoload.txt`.
-3. **Note**: If you are loading other payloads right after `elfldr.elf` in your `autoload.txt`, add a sleep command immediately after it (like `!4000` to sleep for 4 seconds) to give the new ELF Loader time to start up and listen before subsequent payloads are sent.
-
-Example `autoload.txt`:
-```text
-# Load custom ELF Loader
-elfldr.elf
-# Give it 4 seconds to start up (only needed if sending more payloads)
-!4000
-# Send other payloads
-etaHEN.elf
+```bash
+nc -q0 PS5_IP 9021 < payload.elf
 ```
+
+Replace `PS5_IP` with the PS5's local IP address. Allow TCP port 9021 through any firewall between the sender and the console.
+
+**Security:** every device that can reach TCP port 9021 can submit payloads to the PS5. Use this only on a trusted LAN and do not expose the port to the internet.
 </Details>
 
 ---
